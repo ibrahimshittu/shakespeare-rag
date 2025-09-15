@@ -109,7 +109,7 @@ async def ask_shakespeare(request: QueryRequest):
         start_time = time.time()
 
         # Process the query with the simplified engine
-        result = rag_engine.query(question=request.question, k=5, return_sources=True)
+        result = rag_engine.query(question=request.question, k=5)
 
         processing_time = time.time() - start_time
 

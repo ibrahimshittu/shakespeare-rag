@@ -4,7 +4,7 @@ An AI-powered question-answering system for exploring Shakespeare's complete wor
 
 ## 🎭 Features
 
-- **Complete Shakespeare Corpus**: All 37 plays, 154 sonnets, and 2 long poems
+- **Complete Shakespeare Corpus**: All 37 plays and 154 sonnets
 - **Intelligent Q&A**: Ask complex questions about characters, themes, plots, and quotes
 - **Source Citations**: Every answer includes references to specific acts, scenes, and works
 - **Interactive UI**: Visual query builder with suggested questions and filters
@@ -237,8 +237,7 @@ shakespeare-rag/
 │   ├── app/
 │   │   ├── api/          # API routes
 │   │   ├── core/         # Core logic (RAG engine)
-│   │   ├── services/     # Services (vector store, text processing)
-│   │   └── models/       # Pydantic schemas
+│   │   └── services/     # Services (vector store, text processing)
 │   ├── data/             # Data storage
 │   ├── scripts/          # Data ingestion scripts
 │   └── tests/            # Backend tests

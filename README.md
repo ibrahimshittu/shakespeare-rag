@@ -8,7 +8,7 @@ An AI-powered question-answering system for exploring Shakespeare's complete wor
 - **Intelligent Q&A**: Ask complex questions about characters, themes, plots, and quotes
 - **Source Citations**: Every answer includes references to specific acts, scenes, and works
 - **Interactive UI**: Visual query builder with suggested questions and filters
-- **Real-time Chat**: WebSocket-powered streaming responses
+- **Real-time Streaming**: Server-Sent Events for live response generation
 - **Advanced Analysis**: Character analysis, work comparisons, theme exploration
 
 ## 🏗️ Architecture
@@ -18,13 +18,13 @@ An AI-powered question-answering system for exploring Shakespeare's complete wor
 - **RAG Engine**: LangChain orchestration with OpenAI embeddings
 - **Vector Database**: ChromaDB for semantic search
 - **Text Processing**: Smart chunking preserving dramatic context
-- **API**: RESTful endpoints + WebSocket for real-time chat
+- **API**: RESTful endpoints + streaming responses via Server-Sent Events
 
 ### Frontend (Next.js + TypeScript)
 
 - **Modern UI**: Tailwind CSS + Shadcn/ui components
 - **Interactive Features**: Query suggestions, filters, visual responses
-- **Real-time Updates**: WebSocket integration for streaming
+- **Real-time Updates**: Server-Sent Events for streaming responses
 
 ## 🚀 Quick Start
 
@@ -56,6 +56,12 @@ OPENAI_API_KEY=your_openai_api_key_here
 ```bash
 docker-compose up --build
 ```
+
+**Note**: On first run, the system will automatically:
+
+- Download Shakespeare's complete works (~2MB)
+- Process and ingest the data into the vector database (~5-10 minutes)
+- This happens automatically in the backend container
 
 4. Access the application:
 
@@ -130,7 +136,14 @@ cd frontend
 npm install
 ```
 
-3. Start the development server:
+3. Create environment file:
+
+```bash
+cp env.example .env.local
+# Edit .env.local if you need to change the API base URL
+```
+
+4. Start the development server:
 
 ```bash
 npm run dev
@@ -154,25 +167,30 @@ npm run dev
 #### Main Query Endpoint
 
 ```bash
-curl -X POST http://localhost:8000/api/query \
+curl -X POST http://localhost:8000/api/ask \
   -H "Content-Type: application/json" \
-  -d '{"question": "What is Hamlet about?", "k": 5}'
+  -d '{"question": "What is Hamlet about?"}'
 ```
 
-#### Character Analysis
+#### Streaming Query Endpoint
 
 ```bash
-curl -X POST http://localhost:8000/api/analyze/character \
+curl -X POST http://localhost:8000/api/ask/stream \
   -H "Content-Type: application/json" \
-  -d '{"character_name": "Hamlet"}'
+  -d '{"question": "Explain the themes in Macbeth"}' \
+  --no-buffer
 ```
 
-#### Compare Works
+#### Health Check
 
 ```bash
-curl -X POST http://localhost:8000/api/compare/works \
-  -H "Content-Type: application/json" \
-  -d '{"work1": "Hamlet", "work2": "Macbeth", "aspect": "themes"}'
+curl http://localhost:8000/
+```
+
+#### Example Questions
+
+```bash
+curl http://localhost:8000/api/examples
 ```
 
 ## 🎯 Design Decisions & Tradeoffs
@@ -203,9 +221,9 @@ curl -X POST http://localhost:8000/api/compare/works \
 
 ### 5. Streaming Responses
 
-**Decision**: WebSocket for real-time chat
-**Rationale**: Better UX for long responses
-**Tradeoff**: Added complexity vs simple REST
+**Decision**: Server-Sent Events (SSE) for real-time streaming
+**Rationale**: Simpler than WebSockets, native browser support, unidirectional flow perfect for AI responses
+**Tradeoff**: Less interactive than WebSockets, but sufficient for our use case
 
 ## 📊 Performance Considerations
 

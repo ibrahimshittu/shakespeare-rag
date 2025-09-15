@@ -1,8 +1,11 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from contextlib import asynccontextmanager
 import time
-from typing import Dict, List, Optional
+import json
+import asyncio
+from typing import Dict, List, Optional, AsyncGenerator
 from pydantic import BaseModel, Field
 from app.core.config import settings
 from app.core.rag_engine import ShakespeareRAGEngine
@@ -31,6 +34,14 @@ class HealthResponse(BaseModel):
     status: str
     message: str
     capabilities: List[str]
+
+
+class StreamChunk(BaseModel):
+    """Individual chunk in a streaming response"""
+
+    type: str  # "start", "content", "sources", "metadata", "end", "error"
+    data: Dict
+    timestamp: float
 
 
 # Global instance
@@ -125,6 +136,61 @@ async def ask_shakespeare(request: QueryRequest):
         raise HTTPException(
             status_code=500, detail=f"Error processing your question: {str(e)}"
         )
+
+
+@app.post("/api/ask/stream")
+async def ask_shakespeare_stream(request: QueryRequest):
+    """
+    Streaming version of the Shakespeare query endpoint.
+    Returns Server-Sent Events (SSE) stream with real-time response chunks.
+    """
+
+    async def generate_stream() -> AsyncGenerator[str, None]:
+        try:
+            start_time = time.time()
+
+            # Send start event
+            start_chunk = StreamChunk(
+                type="start",
+                data={"question": request.question, "status": "processing"},
+                timestamp=time.time(),
+            )
+            yield f"data: {start_chunk.model_dump_json()}\n\n"
+
+            # Process the query with streaming support
+            async for chunk in rag_engine.query_stream(question=request.question, k=5):
+                chunk_data = StreamChunk(
+                    type=chunk["type"], data=chunk["data"], timestamp=time.time()
+                )
+                yield f"data: {chunk_data.model_dump_json()}\n\n"
+
+            # Send completion event
+            processing_time = time.time() - start_time
+            end_chunk = StreamChunk(
+                type="end",
+                data={"status": "completed", "processing_time": processing_time},
+                timestamp=time.time(),
+            )
+            yield f"data: {end_chunk.model_dump_json()}\n\n"
+
+        except Exception as e:
+            # Send error event
+            error_chunk = StreamChunk(
+                type="error",
+                data={"error": str(e), "status": "failed"},
+                timestamp=time.time(),
+            )
+            yield f"data: {error_chunk.model_dump_json()}\n\n"
+
+    return StreamingResponse(
+        generate_stream(),
+        media_type="text/plain",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "Content-Type": "text/event-stream",
+        },
+    )
 
 
 @app.get("/api/examples")

@@ -1,9 +1,8 @@
 """
-Basic tests for Shakespeare RAG API
+Tests for Shakespeare RAG API
 """
-import pytest
+
 import requests
-import json
 
 
 def test_api_health():
@@ -20,8 +19,7 @@ def test_ask_endpoint():
     question = "Who is Hamlet?"
 
     response = requests.post(
-        "http://localhost:8000/api/ask",
-        json={"question": question}
+        "http://localhost:8000/api/ask", json={"question": question}
     )
 
     assert response.status_code == 200
@@ -60,10 +58,7 @@ def test_examples_endpoint():
 
 def test_empty_question():
     """Test that empty questions are handled properly"""
-    response = requests.post(
-        "http://localhost:8000/api/ask",
-        json={"question": ""}
-    )
+    response = requests.post("http://localhost:8000/api/ask", json={"question": ""})
 
     # Should return 422 for validation error
     assert response.status_code == 422
@@ -74,7 +69,7 @@ def test_shakespeare_content():
     """Test that the API returns Shakespeare-related content"""
     response = requests.post(
         "http://localhost:8000/api/ask",
-        json={"question": "What is 'To be or not to be' about?"}
+        json={"question": "What is 'To be or not to be' about?"},
     )
 
     assert response.status_code == 200
@@ -92,6 +87,60 @@ def test_shakespeare_content():
         assert "Hamlet" in works or any("hamlet" in w.lower() for w in works)
 
     print("✅ Shakespeare content test passed")
+
+
+def test_stream_api():
+    """Test the streaming API endpoint"""
+    import json
+
+    question = "Who is Romeo?"
+
+    response = requests.post(
+        "http://localhost:8000/api/ask/stream", json={"question": question}, stream=True
+    )
+
+    assert response.status_code == 200
+    assert response.headers.get("content-type") == "text/plain; charset=utf-8"
+
+    chunks_received = []
+    answer_chunks = []
+    sources_found = False
+
+    # Process the stream
+    for line in response.iter_lines(decode_unicode=True):
+        if line.startswith("data: "):
+            try:
+                chunk_data = json.loads(line[6:])  # Remove 'data: ' prefix
+                chunks_received.append(chunk_data)
+
+                # Check for different chunk types
+                if chunk_data.get("type") == "content":
+                    answer_chunks.append(chunk_data.get("data", {}).get("chunk", ""))
+                elif chunk_data.get("type") == "sources":
+                    sources_found = True
+                    sources = chunk_data.get("data", {}).get("sources", [])
+                    assert len(sources) > 0, "Should have sources"
+
+            except json.JSONDecodeError:
+                continue
+
+    # Verify we received chunks
+    assert len(chunks_received) > 0, "Should receive stream chunks"
+
+    # Verify we got content chunks
+    assert len(answer_chunks) > 0, "Should receive content chunks"
+
+    # Verify we found sources
+    assert sources_found, "Should receive sources"
+
+    # Verify we have start and end chunks
+    chunk_types = [chunk.get("type") for chunk in chunks_received]
+    assert "start" in chunk_types, "Should have start chunk"
+    assert "end" in chunk_types, "Should have end chunk"
+
+    print("✅ Stream API test passed")
+    print(f"   Received {len(chunks_received)} chunks")
+    print(f"   Content chunks: {len(answer_chunks)}")
 
 
 if __name__ == "__main__":
@@ -112,7 +161,8 @@ if __name__ == "__main__":
         test_ask_endpoint,
         test_examples_endpoint,
         test_empty_question,
-        test_shakespeare_content
+        test_shakespeare_content,
+        test_stream_api,
     ]
 
     failed = 0

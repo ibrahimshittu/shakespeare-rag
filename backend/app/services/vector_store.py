@@ -28,9 +28,11 @@ class VectorStoreService:
 
     def setup_collection(self):
         """Setup or get existing collection"""
+        print(f"ChromaDB persist directory: {self.persist_directory}")
         try:
             # Check if collection exists
             collections = [c.name for c in self.client.list_collections()]
+            print(f"Available collections: {collections}")
             if self.collection_name in collections:
                 self.collection = self.client.get_collection(self.collection_name)
                 collection_count = self.collection.count()

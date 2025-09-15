@@ -11,23 +11,33 @@ from pathlib import Path
 # Add parent directory to path
 sys.path.append(str(Path(__file__).parent.parent))
 
+# Ensure we're running from the backend directory
+backend_dir = Path(__file__).parent.parent
+os.chdir(str(backend_dir))
+
 from app.services.text_processor import ShakespeareTextProcessor
 from app.services.vector_store import VectorStoreService
 from app.core.config import settings
 
 
 def main():
-    # Paths
-    raw_data_path = "./data/raw/shakespeare_complete.json"
-    processed_data_path = "./data/processed/shakespeare_chunks.json"
+    # Paths relative to the backend directory
+    backend_dir = Path(__file__).parent.parent
+    raw_data_path = backend_dir / "data" / "raw" / "shakespeare_complete.json"
+    processed_data_path = backend_dir / "data" / "processed" / "shakespeare_chunks.json"
+
+    # Ensure processed directory exists
+    processed_data_path.parent.mkdir(parents=True, exist_ok=True)
 
     # Check if raw data exists
-    if not os.path.exists(raw_data_path):
+    if not raw_data_path.exists():
         print(f"Raw data not found at {raw_data_path}")
         print("Please run download_shakespeare.py first to download the data.")
         return
 
     print("Starting Shakespeare data ingestion pipeline...")
+    print(f"Using ChromaDB directory: {settings.chroma_persist_directory}")
+    print(f"Current working directory: {os.getcwd()}")
 
     # Step 1: Process text into chunks
     print("\n1. Processing text into chunks...")
@@ -35,11 +45,11 @@ def main():
         chunk_size=settings.chunk_size, chunk_overlap=settings.chunk_overlap
     )
 
-    chunks = processor.process_shakespeare_data(raw_data_path)
+    chunks = processor.process_shakespeare_data(str(raw_data_path))
     print(f"Created {len(chunks)} chunks from Shakespeare's works")
 
     # Save processed chunks
-    processor.save_chunks(chunks, processed_data_path)
+    processor.save_chunks(chunks, str(processed_data_path))
 
     # Step 2: Initialize vector store
     print("\n2. Initializing vector store...")

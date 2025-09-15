@@ -11,6 +11,7 @@ import requests
 import re
 from typing import Dict, Optional
 from collections import defaultdict
+from pathlib import Path
 
 try:
     import kagglehub
@@ -351,12 +352,14 @@ def roman_to_int(roman: str) -> int:
 
 def main():
     """Main function"""
-    output_dir = "../data/raw"
-    os.makedirs(output_dir, exist_ok=True)
-    output_file = os.path.join(output_dir, "shakespeare_complete.json")
+    # Use absolute path relative to the backend directory
+    backend_dir = Path(__file__).parent.parent
+    output_dir = backend_dir / "data" / "raw"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_file = output_dir / "shakespeare_complete.json"
 
     # Check existing file
-    if os.path.exists(output_file):
+    if output_file.exists():
         print(f"Shakespeare data already exists: {output_file}")
         print("To re-download, delete the file first.")
         return
@@ -389,7 +392,7 @@ def main():
         return
 
     # Save to JSON
-    with open(output_file, "w", encoding="utf-8") as f:
+    with open(str(output_file), "w", encoding="utf-8") as f:
         json.dump(works_data, f, indent=2, ensure_ascii=False)
 
     # Print statistics
@@ -424,7 +427,7 @@ def main():
     print(f"  Speeches: {total_speeches}")
 
     print(f"\n✅ Saved to: {output_file}")
-    print(f"📊 File size: {os.path.getsize(output_file):,} bytes")
+    print(f"📊 File size: {output_file.stat().st_size:,} bytes")
 
     # List all works
     print("\n📚 Works included:")

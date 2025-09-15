@@ -36,40 +36,12 @@ An AI-powered question-answering system for exploring Shakespeare's complete wor
 - Node.js 18+ (for local development)
 - Python 3+ (for local development)
 
-### Option 1: Docker (Recommended)
-
-1. Clone the repository:
+Clone the repository:
 
 ```bash
 git clone https://github.com/ibrahimshittu/shakespeare-rag.git
 cd shakespeare-rag
 ```
-
-2. Create `.env` file in the root directory:
-
-```env
-OPENAI_API_KEY=your_openai_api_key_here
-```
-
-3. Start the application:
-
-```bash
-docker-compose up --build
-```
-
-**Note**: On first run, the system will automatically:
-
-- Download Shakespeare's complete works (~2MB)
-- Process and ingest the data into the vector database (~5-10 minutes)
-- This happens automatically in the backend container
-
-4. Access the application:
-
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:8000
-- API Documentation: http://localhost:8000/docs
-
-### Option 2: Local Development
 
 #### Backend Setup
 
@@ -240,13 +212,6 @@ cd backend
 pytest tests/
 ```
 
-### Frontend Tests
-
-```bash
-cd frontend
-npm test
-```
-
 ## 📁 Project Structure
 
 ```
@@ -259,23 +224,14 @@ shakespeare-rag/
 │   ├── data/             # Data storage
 │   ├── scripts/          # Data ingestion scripts
 │   └── tests/            # Backend tests
-├── frontend/
-│   ├── src/
-│   │   ├── app/          # Next.js app router
-│   │   ├── components/   # React components
-│   │   ├── lib/          # Utilities and API client
-│   │   └── types/        # TypeScript types
-│   └── public/           # Static assets
-└── docker-compose.yml    # Docker orchestration
+└── frontend/
+   ├── src/
+   │   ├── app/          # Next.js app router
+   │   ├── components/   # React components
+   │   ├── lib/          # Utilities and API client
+   │   └── types/        # TypeScript types
+   └── public/           # Static assets
 ```
-
-## 🔒 Security Considerations
-
-- API key management via environment variables
-- Input sanitization for all queries
-- Rate limiting on API endpoints
-- CORS configuration for frontend
-- No sensitive data in logs
 
 ## 🚧 Known Limitations
 

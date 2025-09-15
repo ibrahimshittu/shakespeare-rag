@@ -1,38 +1,40 @@
-fastapi==0.104.1
-uvicorn[standard]==0.24.0
-python-dotenv==1.0.0
-pydantic==2.5.0
-pydantic-settings==2.1.0
+fastapi
+uvicorn[standard]
+python-dotenv
+pydantic
+pydantic-settings
 
 # RAG and AI dependencies
-langchain==0.1.0
-langchain-community==0.0.10
-langchain-openai==0.0.5
-openai==1.6.1
-chromadb==0.4.22
-sentence-transformers==2.2.2
-tiktoken==0.5.2
+langchain
+langchain-community
+langchain-openai
+openai
+chromadb
+sentence-transformers
+tiktoken
 
 # Data processing
-beautifulsoup4==4.12.2
-requests==2.31.0
-lxml==4.9.3
-numpy==1.24.3
-pandas==2.1.4
+beautifulsoup4
+requests
+certifi
+lxml
+numpy
+pandas
+kagglehub
 
 # Caching and performance
-redis==5.0.1
-python-multipart==0.0.6
+redis
+python-multipart
 
 # WebSocket support
-websockets==12.0
+websockets
 
 # Testing
-pytest==7.4.3
-pytest-asyncio==0.21.1
-httpx==0.25.2
+pytest
+pytest-asyncio
+httpx
 
 # Development tools
-black==23.12.0
-flake8==6.1.0
-mypy==1.7.1
+black
+flake8
+mypy

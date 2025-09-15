@@ -1,39 +1,43 @@
 from pydantic_settings import BaseSettings
 from typing import List
 import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+# Load .env file explicitly
+env_path = Path(__file__).parent.parent.parent / ".env"
+load_dotenv(env_path)
 
 
 class Settings(BaseSettings):
     # API Keys
-    openai_api_key: str = ""
-    
+    openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
+
     # Server Configuration
-    host: str = "0.0.0.0"
-    port: int = 8000
-    reload: bool = True
-    
+    host: str = os.getenv("HOST", "0.0.0.0")
+    port: int = int(os.getenv("PORT", "8000"))
+    reload: bool = os.getenv("RELOAD", "True").lower() == "true"
+
     # Database
-    chroma_persist_directory: str = "./data/chromadb"
-    redis_url: str = "redis://localhost:6379"
-    
+    chroma_persist_directory: str = os.getenv("CHROMA_PERSIST_DIRECTORY", "./data/chromadb")
+    redis_url: str = os.getenv("REDIS_URL", "redis://localhost:6379")
+
     # CORS
     cors_origins: List[str] = ["http://localhost:3000", "http://localhost:3001"]
-    
+
     # Vector Store Settings
-    embedding_model: str = "text-embedding-3-small"
-    chunk_size: int = 1000
-    chunk_overlap: int = 200
-    
+    embedding_model: str = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
+    chunk_size: int = int(os.getenv("CHUNK_SIZE", "1000"))
+    chunk_overlap: int = int(os.getenv("CHUNK_OVERLAP", "200"))
+
     # LLM Settings
-    llm_model: str = "gpt-4-turbo-preview"
-    max_tokens: int = 2000
-    temperature: float = 0.7
-    
-    # Shakespeare specific
-    shakespeare_base_url: str = "https://shakespeare.mit.edu/"
-    
+    llm_model: str = os.getenv("LLM_MODEL", "gpt-4-turbo-preview")
+    max_tokens: int = int(os.getenv("MAX_TOKENS", "2000"))
+    temperature: float = float(os.getenv("TEMPERATURE", "0.7"))
+
     class Config:
         env_file = ".env"
+        env_file_encoding = 'utf-8'
         case_sensitive = False
 
 

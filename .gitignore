@@ -20,6 +20,7 @@ wheels/
 .installed.cfg
 *.egg
 venv/
+.venv/
 env/
 ENV/
 
@@ -42,6 +43,7 @@ yarn-error.log*
 
 # IDE
 .vscode/
+.claude/
 .idea/
 *.swp
 *.swo

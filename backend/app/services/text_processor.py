@@ -76,7 +76,7 @@ class ShakespeareTextProcessor:
                                 'act': act_num,
                                 'scene': scene_num,
                                 'location': location,
-                                'characters': self.extract_speakers(current_chunk_text)
+                                'characters': ', '.join(self.extract_speakers(current_chunk_text))  # Convert list to string
                             }
                         )
                         chunks.append(chunk)
@@ -104,7 +104,7 @@ class ShakespeareTextProcessor:
                             'act': act_num,
                             'scene': scene_num,
                             'location': location,
-                            'characters': self.extract_speakers(current_chunk_text)
+                            'characters': ', '.join(self.extract_speakers(current_chunk_text))  # Convert list to string
                         }
                     )
                     chunks.append(chunk)
@@ -114,7 +114,7 @@ class ShakespeareTextProcessor:
     def process_poetry(self, poetry: Dict) -> List[TextChunk]:
         """Process poetry (sonnets) into chunks"""
         chunks = []
-        
+
         for poem in poetry.get('poems', []):
             # Each sonnet becomes its own chunk
             chunk = self.create_chunk(
@@ -122,12 +122,12 @@ class ShakespeareTextProcessor:
                 metadata={
                     'work_title': poem['title'],
                     'work_type': 'sonnet',
-                    'collection': 'Sonnets',
-                    'url': poem.get('url', '')
+                    'collection': poetry['title'],
+                    'number': poem.get('number', 0)
                 }
             )
             chunks.append(chunk)
-        
+
         return chunks
     
     def create_chunk(self, content: str, metadata: Dict[str, Any]) -> TextChunk:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Script to ingest Shakespeare data into the vector store
-Run this after scraping the data with scrape_shakespeare.py
+Run this after downloading the data with download_shakespeare.py
 """
 
 import os
@@ -25,7 +25,7 @@ def main():
     # Check if raw data exists
     if not os.path.exists(raw_data_path):
         print(f"Raw data not found at {raw_data_path}")
-        print("Please run scrape_shakespeare.py first to download the data.")
+        print("Please run download_shakespeare.py first to download the data.")
         return
     
     print("Starting Shakespeare data ingestion pipeline...")

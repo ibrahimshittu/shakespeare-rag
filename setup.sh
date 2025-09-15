@@ -17,6 +17,13 @@ check_command python3
 check_command node
 check_command npm
 
+# Check Python version
+echo ""
+echo "Checking Python version..."
+python_version=$(python3 -c 'import sys; print(".".join(map(str, sys.version_info[:2])))')
+echo "Python version: $python_version"
+requirements_file="requirements.txt"
+
 # Check for .env file
 if [ ! -f ".env" ]; then
     echo ""
@@ -40,15 +47,16 @@ fi
 
 # Activate and install dependencies
 source venv/bin/activate
-pip install -q -r requirements.txt
+pip install --upgrade pip setuptools wheel
+pip install -q -r $requirements_file
 echo "✅ Backend dependencies installed"
 
-# Check if data needs to be scraped
+# Check if data needs to be downloaded
 if [ ! -f "data/raw/shakespeare_complete.json" ]; then
     echo ""
-    echo "📚 Scraping Shakespeare data from MIT..."
+    echo "📚 Downloading Shakespeare data (plays from Kaggle, sonnets from Gutenberg)..."
     cd scripts
-    python scrape_shakespeare.py
+    python download_shakespeare.py
     
     echo ""
     echo "🔄 Ingesting data into vector store..."

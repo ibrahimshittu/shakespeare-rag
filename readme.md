@@ -32,7 +32,7 @@ An AI-powered question-answering system for exploring Shakespeare's complete wor
 - OpenAI API Key
 - 8GB+ RAM recommended
 - Node.js 18+ (for local development)
-- Python 3.11+ (for local development)
+- Python 3+ (for local development)
 
 ### Option 1: Docker (Recommended)
 
@@ -77,16 +77,19 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-4. Create `.env` file:
+4. Create `.env` file and add your OpenAI API key:
 ```bash
 cp .env.example .env
-# Edit .env and add your OpenAI API key
+# Edit .env and add your OpenAI API key from https://platform.openai.com/api-keys
+# The line should look like: OPENAI_API_KEY=sk-...
 ```
 
-5. Scrape Shakespeare data:
+**Note:** You need an OpenAI API key to run this system. Get one at https://platform.openai.com/api-keys
+
+5. Download Shakespeare data:
 ```bash
 cd scripts
-python scrape_shakespeare.py
+python download_shakespeare.py
 ```
 
 6. Ingest data into vector store:
@@ -238,6 +241,20 @@ shakespeare-rag/
 2. **Context Window**: Limited by LLM context size
 3. **Old English**: Some archaic language may affect search
 4. **Performance**: Initial data ingestion takes ~10-15 minutes
+
+## 🔧 Troubleshooting
+
+### Module Import Errors
+If you see "Cannot import 'setuptools.build_meta'":
+```bash
+pip install --upgrade setuptools wheel
+pip install --upgrade pip
+```
+
+### OpenAI API Key Issues
+- Ensure your API key is correctly set in `.env`
+- Check you have sufficient credits in your OpenAI account
+- The system uses `text-embedding-3-small` model by default
 
 ## 🔮 Future Enhancements
 

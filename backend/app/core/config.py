@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     reload: bool = os.getenv("RELOAD", "True").lower() == "true"
 
     # Database
-    chroma_persist_directory: str = os.getenv("CHROMA_PERSIST_DIRECTORY", "./data/chromadb")
+    chroma_persist_directory: str = os.getenv("CHROMA_PERSIST_DIRECTORY", "../data/chromadb")
     redis_url: str = os.getenv("REDIS_URL", "redis://localhost:6379")
 
     # CORS

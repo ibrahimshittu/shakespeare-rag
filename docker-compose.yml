@@ -12,7 +12,6 @@ services:
     volumes:
       - ./backend/data:/app/data
     depends_on:
-      - redis
       - chromadb
     networks:
       - shakespeare-network
@@ -48,4 +47,3 @@ networks:
 
 volumes:
   chromadb-data:
-  redis-data:

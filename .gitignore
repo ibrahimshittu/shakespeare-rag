@@ -57,7 +57,6 @@ backend/data/chromadb/
 backend/scripts/data/
 data/
 chromadb-data/
-redis-data/
 
 # Testing
 coverage/

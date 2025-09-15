@@ -23,7 +23,6 @@ pandas
 kagglehub
 
 # Caching and performance
-redis
 python-multipart
 
 # WebSocket support

@@ -14,13 +14,14 @@ An AI-powered question-answering system for exploring Shakespeare's complete wor
 ## 🏗️ Architecture
 
 ### Backend (FastAPI + Python)
+
 - **RAG Engine**: LangChain orchestration with OpenAI embeddings
 - **Vector Database**: ChromaDB for semantic search
 - **Text Processing**: Smart chunking preserving dramatic context
-- **Caching**: Redis for performance optimization
 - **API**: RESTful endpoints + WebSocket for real-time chat
 
 ### Frontend (Next.js + TypeScript)
+
 - **Modern UI**: Tailwind CSS + Shadcn/ui components
 - **Interactive Features**: Query suggestions, filters, visual responses
 - **Real-time Updates**: WebSocket integration for streaming
@@ -28,6 +29,7 @@ An AI-powered question-answering system for exploring Shakespeare's complete wor
 ## 🚀 Quick Start
 
 ### Prerequisites
+
 - Docker & Docker Compose
 - OpenAI API Key
 - 8GB+ RAM recommended
@@ -37,22 +39,26 @@ An AI-powered question-answering system for exploring Shakespeare's complete wor
 ### Option 1: Docker (Recommended)
 
 1. Clone the repository:
+
 ```bash
-git clone https://github.com/yourusername/shakespeare-rag.git
+git clone https://github.com/ibrahimshittu/shakespeare-rag.git
 cd shakespeare-rag
 ```
 
 2. Create `.env` file in the root directory:
+
 ```env
 OPENAI_API_KEY=your_openai_api_key_here
 ```
 
 3. Start the application:
+
 ```bash
 docker-compose up --build
 ```
 
 4. Access the application:
+
 - Frontend: http://localhost:3000
 - Backend API: http://localhost:8000
 - API Documentation: http://localhost:8000/docs
@@ -62,22 +68,26 @@ docker-compose up --build
 #### Backend Setup
 
 1. Navigate to backend directory:
+
 ```bash
 cd backend
 ```
 
 2. Create virtual environment:
+
 ```bash
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 ```
 
 3. Install dependencies:
+
 ```bash
 pip install -r requirements.txt
 ```
 
 4. Create `.env` file and add your OpenAI API key:
+
 ```bash
 cp .env.example .env
 # Edit .env and add your OpenAI API key from https://platform.openai.com/api-keys
@@ -87,17 +97,20 @@ cp .env.example .env
 **Note:** You need an OpenAI API key to run this system. Get one at https://platform.openai.com/api-keys
 
 5. Download Shakespeare data:
+
 ```bash
 cd scripts
 python download_shakespeare.py
 ```
 
 6. Ingest data into vector store:
+
 ```bash
 python ingest_data.py
 ```
 
 7. Start the backend:
+
 ```bash
 cd ..
 uvicorn app.main:app --reload
@@ -106,16 +119,19 @@ uvicorn app.main:app --reload
 #### Frontend Setup
 
 1. Navigate to frontend directory:
+
 ```bash
 cd frontend
 ```
 
 2. Install dependencies:
+
 ```bash
 npm install
 ```
 
 3. Start the development server:
+
 ```bash
 npm run dev
 ```
@@ -136,6 +152,7 @@ npm run dev
 ### API Endpoints
 
 #### Main Query Endpoint
+
 ```bash
 curl -X POST http://localhost:8000/api/query \
   -H "Content-Type: application/json" \
@@ -143,6 +160,7 @@ curl -X POST http://localhost:8000/api/query \
 ```
 
 #### Character Analysis
+
 ```bash
 curl -X POST http://localhost:8000/api/analyze/character \
   -H "Content-Type: application/json" \
@@ -150,6 +168,7 @@ curl -X POST http://localhost:8000/api/analyze/character \
 ```
 
 #### Compare Works
+
 ```bash
 curl -X POST http://localhost:8000/api/compare/works \
   -H "Content-Type: application/json" \
@@ -159,33 +178,37 @@ curl -X POST http://localhost:8000/api/compare/works \
 ## 🎯 Design Decisions & Tradeoffs
 
 ### 1. Chunking Strategy
+
 **Decision**: Chunk by scenes for plays, individual sonnets as single chunks
 **Rationale**: Preserves dramatic context and character interactions
 **Tradeoff**: Larger chunks = more context but fewer results
 
 ### 2. Vector Database Choice
+
 **Decision**: ChromaDB for simplicity
 **Rationale**: Easy setup, good performance for this scale
 **Alternative**: Qdrant/Pinecone for production scale
 
 ### 3. Embedding Model
+
 **Decision**: OpenAI text-embedding-3-small
 **Rationale**: Best quality-to-cost ratio
 **Alternative**: Sentence-transformers for open-source
 
 ### 4. Frontend Framework
+
 **Decision**: Next.js with App Router
 **Rationale**: SSR, performance, modern React patterns
 **Tradeoff**: More complex than simple React SPA
 
 ### 5. Streaming Responses
+
 **Decision**: WebSocket for real-time chat
 **Rationale**: Better UX for long responses
 **Tradeoff**: Added complexity vs simple REST
 
 ## 📊 Performance Considerations
 
-- **Caching**: Redis caches frequent queries
 - **Batch Processing**: Embeddings processed in batches
 - **Lazy Loading**: Frontend components load on demand
 - **Index Optimization**: Vector indices optimized for cosine similarity
@@ -193,12 +216,14 @@ curl -X POST http://localhost:8000/api/compare/works \
 ## 🧪 Testing
 
 ### Backend Tests
+
 ```bash
 cd backend
 pytest tests/
 ```
 
 ### Frontend Tests
+
 ```bash
 cd frontend
 npm test
@@ -244,26 +269,11 @@ shakespeare-rag/
 
 ## 🔧 Troubleshooting
 
-### Module Import Errors
-If you see "Cannot import 'setuptools.build_meta'":
-```bash
-pip install --upgrade setuptools wheel
-pip install --upgrade pip
-```
-
 ### OpenAI API Key Issues
+
 - Ensure your API key is correctly set in `.env`
 - Check you have sufficient credits in your OpenAI account
 - The system uses `text-embedding-3-small` model by default
-
-## 🔮 Future Enhancements
-
-- [ ] Support for multiple embedding models
-- [ ] Advanced filtering (by year, genre, character)
-- [ ] Export functionality for research
-- [ ] Collaborative annotations
-- [ ] Mobile app version
-- [ ] Offline mode with local models
 
 ## 🤝 Contributing
 
@@ -285,7 +295,7 @@ MIT License - See LICENSE file for details
 
 ## 📞 Support
 
-For issues or questions, please open a GitHub issue or contact [your-email]
+For issues or questions, please open a GitHub issue
 
 ---
 

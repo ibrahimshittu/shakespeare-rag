@@ -8,15 +8,15 @@ from app.core.config import settings
 from app.core.rag_engine import ShakespeareRAGEngine
 
 
-# Simplified schema for the unified API
+# schema for the API
 class QueryRequest(BaseModel):
-    """Single request model for all Shakespeare queries"""
+    """Request model for all Shakespeare queries"""
 
     question: str = Field(..., description="Any question about Shakespeare's works")
 
 
 class QueryResponse(BaseModel):
-    """Comprehensive response for any Shakespeare query"""
+    """Response model for any Shakespeare query"""
 
     question: str
     answer: str
@@ -26,6 +26,8 @@ class QueryResponse(BaseModel):
 
 
 class HealthResponse(BaseModel):
+    """Health response model"""
+
     status: str
     message: str
     capabilities: List[str]

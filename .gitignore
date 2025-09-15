@@ -55,6 +55,7 @@ backend/data/raw/
 backend/data/processed/
 backend/data/chromadb/
 backend/scripts/data/
+data/
 chromadb-data/
 redis-data/
 

@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   backend:
@@ -9,7 +9,6 @@ services:
     environment:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - CHROMA_PERSIST_DIRECTORY=/app/data/chromadb
-      - REDIS_URL=redis://redis:6379
     volumes:
       - ./backend/data:/app/data
     depends_on:
@@ -40,16 +39,6 @@ services:
     environment:
       - IS_PERSISTENT=TRUE
       - PERSIST_DIRECTORY=/chroma/chroma
-    networks:
-      - shakespeare-network
-
-  redis:
-    image: redis:7-alpine
-    container_name: shakespeare-redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis-data:/data
     networks:
       - shakespeare-network
 

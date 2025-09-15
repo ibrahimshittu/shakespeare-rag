@@ -24,7 +24,6 @@ class Settings(BaseSettings):
     chroma_persist_directory: str = os.getenv(
         "CHROMA_PERSIST_DIRECTORY", str(backend_dir / "data" / "chromadb")
     )
-    redis_url: str = os.getenv("REDIS_URL", "redis://localhost:6379")
 
     # CORS
     cors_origins: List[str] = ["http://localhost:3000", "http://localhost:3001"]
@@ -35,7 +34,7 @@ class Settings(BaseSettings):
     chunk_overlap: int = int(os.getenv("CHUNK_OVERLAP", "200"))
 
     # LLM Settings
-    llm_model: str = os.getenv("LLM_MODEL", "gpt-4-turbo-preview")
+    llm_model: str = os.getenv("LLM_MODEL", "gpt-5-mini-2025-08-07")
     max_tokens: int = int(os.getenv("MAX_TOKENS", "2000"))
     temperature: float = float(os.getenv("TEMPERATURE", "0.7"))
 

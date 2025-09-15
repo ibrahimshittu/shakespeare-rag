@@ -19,8 +19,8 @@ from app.core.config import settings
 
 def main():
     # Paths
-    raw_data_path = "../data/raw/shakespeare_complete.json"
-    processed_data_path = "../data/processed/shakespeare_chunks.json"
+    raw_data_path = "./data/raw/shakespeare_complete.json"
+    processed_data_path = "./data/processed/shakespeare_chunks.json"
     
     # Check if raw data exists
     if not os.path.exists(raw_data_path):
@@ -51,12 +51,11 @@ def main():
     stats = vector_store.get_collection_stats()
     print(f"Current collection has {stats['total_chunks']} chunks")
     
-    # Optional: Clear existing data
-    response = input("\nDo you want to clear existing data? (y/n): ")
-    if response.lower() == 'y':
-        vector_store.delete_collection()
-        vector_store.setup_collection()
-        print("Collection cleared and recreated")
+    # Clear existing data for fresh ingestion
+    print("\nClearing existing data for fresh ingestion...")
+    vector_store.delete_collection()
+    vector_store.setup_collection()
+    print("Collection cleared and recreated")
     
     # Step 3: Add chunks to vector store
     print("\n3. Adding chunks to vector store...")

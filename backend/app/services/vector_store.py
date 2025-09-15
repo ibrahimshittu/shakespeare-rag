@@ -35,9 +35,20 @@ class VectorStoreService:
     def setup_collection(self):
         """Setup or get existing collection"""
         try:
-            self.collection = self.client.get_collection(self.collection_name)
-            print(f"Using existing collection: {self.collection_name}")
-        except:
+            # Check if collection exists
+            collections = [c.name for c in self.client.list_collections()]
+            if self.collection_name in collections:
+                self.collection = self.client.get_collection(self.collection_name)
+                collection_count = self.collection.count()
+                print(f"Using existing collection: {self.collection_name} with {collection_count} documents")
+            else:
+                self.collection = self.client.create_collection(
+                    name=self.collection_name,
+                    metadata={"hnsw:space": "cosine"}
+                )
+                print(f"Created new collection: {self.collection_name}")
+        except Exception as e:
+            print(f"Error setting up collection: {e}")
             self.collection = self.client.create_collection(
                 name=self.collection_name,
                 metadata={"hnsw:space": "cosine"}

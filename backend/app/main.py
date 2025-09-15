@@ -1,48 +1,81 @@
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
 import time
-import json
 import uuid
-from typing import Dict, List
-import asyncio
+from typing import Dict, List, Optional
+from pydantic import BaseModel, Field
 
 from app.core.config import settings
 from app.core.rag_engine import ShakespeareRAGEngine
-from app.models.schemas import (
-    QueryRequest, QueryResponse,
-    CharacterAnalysisRequest, WorkComparisonRequest,
-    QuoteSearchRequest, ThemeExplorationRequest,
-    SceneSummaryRequest, SimilarWorksRequest,
-    SearchRequest, SearchResponse, SearchResult,
-    SuggestionsResponse, SuggestedQuery,
-    HealthCheckResponse, ErrorResponse,
-    ChatMessage, ChatSession
-)
 
 
-# Global instances
+# Simplified schema for the unified API
+class UnifiedQueryRequest(BaseModel):
+    """Single request model for all Shakespeare queries"""
+    question: str = Field(..., description="Any question about Shakespeare's works")
+    advanced_options: Optional[Dict] = Field(
+        default=None,
+        description="Optional: {'max_sources': 10, 'include_analysis': true}"
+    )
+
+
+class UnifiedQueryResponse(BaseModel):
+    """Comprehensive response for any Shakespeare query"""
+    question: str
+    answer: str
+    sources: Optional[List[Dict]]
+    metadata: Dict
+    follow_up_questions: Optional[List[str]]
+    processing_time: float
+
+
+class HealthResponse(BaseModel):
+    status: str
+    message: str
+    capabilities: List[str]
+
+
+# Global instance
 rag_engine = None
-active_sessions: Dict[str, ChatSession] = {}
+active_sessions: Dict = {}
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
     global rag_engine
-    print("Initializing Shakespeare RAG Engine...")
+    print("🎭 Initializing Enhanced Shakespeare RAG Engine...")
     rag_engine = ShakespeareRAGEngine()
-    print("RAG Engine initialized successfully!")
+    print("✅ Shakespeare RAG Engine ready!")
     yield
     # Shutdown
-    print("Shutting down...")
+    print("👋 Shutting down...")
 
 
 app = FastAPI(
-    title="Shakespeare RAG API",
-    description="AI-powered Q&A system for Shakespeare's complete works",
-    version="1.0.0",
+    title="Shakespeare Intelligence API",
+    description="""
+    A single, powerful API endpoint that can answer ANY complex question about Shakespeare's complete works.
+
+    ## Capabilities
+    - Character analysis across multiple plays
+    - Theme exploration and comparison
+    - Quote identification and context
+    - Plot summaries and scene analysis
+    - Literary device analysis
+    - Historical context
+    - Work comparisons
+    - Philosophical discussions
+
+    ## Example Questions
+    - "Compare how madness is portrayed in Hamlet and King Lear"
+    - "What is the significance of the storm in King Lear and The Tempest?"
+    - "Analyze the development of Lady Macbeth's character throughout the play"
+    - "Find all references to 'nothing' in King Lear and explain their significance"
+    - "How does Shakespeare use comedy in his tragedies?"
+    """,
+    version="2.0.0",
     lifespan=lifespan
 )
 
@@ -56,288 +89,174 @@ app.add_middleware(
 )
 
 
-@app.get("/", response_model=Dict)
+@app.get("/", response_model=HealthResponse)
 async def root():
+    """Health check and capabilities endpoint"""
+    return HealthResponse(
+        status="ready",
+        message="Shakespeare Intelligence API - Ask any question about Shakespeare's works",
+        capabilities=[
+            "Character Analysis",
+            "Theme Exploration",
+            "Quote Identification",
+            "Plot Summaries",
+            "Work Comparisons",
+            "Literary Analysis",
+            "Historical Context",
+            "Complex Multi-Work Queries"
+        ]
+    )
+
+
+@app.post("/api/ask", response_model=UnifiedQueryResponse)
+async def ask_shakespeare(request: UnifiedQueryRequest):
+    """
+    The single, unified endpoint for all Shakespeare queries.
+
+    This endpoint intelligently handles any type of question about Shakespeare's works:
+    - Simple factual queries
+    - Complex analytical questions
+    - Comparative analysis across multiple works
+    - Thematic explorations
+    - Character studies
+    - And much more...
+
+    The system automatically:
+    1. Classifies your question
+    2. Determines optimal search strategy
+    3. Retrieves relevant context
+    4. Generates comprehensive, cited answers
+    5. Suggests follow-up questions
+    """
+    try:
+        start_time = time.time()
+
+        # Extract advanced options
+        options = request.advanced_options or {}
+        max_sources = options.get("max_sources", None)
+        include_analysis = options.get("include_analysis", True)
+
+        # Process the query with the enhanced engine
+        result = rag_engine.process_complex_query(
+            question=request.question,
+            override_k=max_sources,
+            return_sources=True,
+            include_analysis=include_analysis
+        )
+
+        # Generate follow-up questions
+        follow_ups = rag_engine.suggest_follow_up_questions(
+            request.question,
+            result["answer"]
+        )
+
+        processing_time = time.time() - start_time
+
+        return UnifiedQueryResponse(
+            question=result["question"],
+            answer=result["answer"],
+            sources=result.get("sources"),
+            metadata=result.get("metadata", {}),
+            follow_up_questions=follow_ups,
+            processing_time=processing_time
+        )
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error processing your question: {str(e)}"
+        )
+
+
+@app.get("/api/examples")
+async def get_example_questions():
+    """Get example questions to demonstrate capabilities"""
     return {
-        "message": "Welcome to the Shakespeare RAG API",
-        "documentation": "/docs",
-        "health": "/health"
+        "character_analysis": [
+            "How does Hamlet's character evolve throughout the play?",
+            "Compare Iago and Edmund as villains",
+            "What makes Falstaff such a memorable character?"
+        ],
+        "theme_exploration": [
+            "How is the theme of power explored in Macbeth and Julius Caesar?",
+            "Trace the theme of appearance vs reality across Shakespeare's works",
+            "How does Shakespeare portray love in his comedies vs tragedies?"
+        ],
+        "literary_analysis": [
+            "Analyze Shakespeare's use of soliloquies in Hamlet",
+            "How does Shakespeare use imagery of darkness in Macbeth?",
+            "Explain the role of the supernatural in Shakespeare's plays"
+        ],
+        "complex_queries": [
+            "What are the parallels between the father-child relationships in King Lear and The Tempest?",
+            "How does Shakespeare's treatment of gender roles differ between his comedies and tragedies?",
+            "Analyze how Shakespeare uses madness as a dramatic device across multiple plays"
+        ],
+        "quote_context": [
+            "What is the full context and meaning of 'To be or not to be'?",
+            "Find the origin and significance of 'All the world's a stage'",
+            "Explain 'The fault, dear Brutus, is not in our stars' in context"
+        ]
     }
 
 
-@app.get("/health", response_model=HealthCheckResponse)
-async def health_check():
-    try:
-        stats = rag_engine.vector_store.get_collection_stats()
-        return HealthCheckResponse(
-            status="healthy",
-            vector_store_status="connected",
-            total_chunks=stats['total_chunks']
-        )
-    except Exception as e:
-        raise HTTPException(status_code=503, detail=str(e))
-
-
-@app.post("/api/query", response_model=QueryResponse)
-async def query_shakespeare(request: QueryRequest):
-    """Main endpoint for querying Shakespeare's works"""
-    try:
-        start_time = time.time()
-        
-        result = rag_engine.query(
-            question=request.question,
-            k=request.k,
-            filter_dict=request.filter,
-            return_sources=request.return_sources
-        )
-        
-        processing_time = time.time() - start_time
-        
-        return QueryResponse(
-            question=result['question'],
-            answer=result['answer'],
-            sources=result.get('sources'),
-            processing_time=processing_time
-        )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/api/analyze/character", response_model=QueryResponse)
-async def analyze_character(request: CharacterAnalysisRequest):
-    """Analyze a specific character across Shakespeare's works"""
-    try:
-        result = rag_engine.analyze_character(request.character_name)
-        return QueryResponse(
-            question=f"Analysis of {request.character_name}",
-            answer=result['answer'],
-            sources=result.get('sources')
-        )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/api/compare/works", response_model=QueryResponse)
-async def compare_works(request: WorkComparisonRequest):
-    """Compare two Shakespeare works"""
-    try:
-        result = rag_engine.compare_works(request.work1, request.work2, request.aspect)
-        return QueryResponse(
-            question=f"Comparison of {request.work1} and {request.work2}",
-            answer=result['answer'],
-            sources=result.get('sources')
-        )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/api/search/quote", response_model=QueryResponse)
-async def search_quote(request: QuoteSearchRequest):
-    """Find the source and context of a quote"""
-    try:
-        result = rag_engine.find_quote(request.partial_quote)
-        return QueryResponse(
-            question=f"Finding quote: '{request.partial_quote}'",
-            answer=result['answer'],
-            sources=result.get('sources')
-        )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/api/explore/theme", response_model=QueryResponse)
-async def explore_theme(request: ThemeExplorationRequest):
-    """Explore a theme across Shakespeare's works"""
-    try:
-        result = rag_engine.explore_theme(request.theme)
-        return QueryResponse(
-            question=f"Exploring theme: {request.theme}",
-            answer=result['answer'],
-            sources=result.get('sources')
-        )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/api/scene/summary", response_model=QueryResponse)
-async def get_scene_summary(request: SceneSummaryRequest):
-    """Get a summary of a specific scene"""
-    try:
-        result = rag_engine.get_scene_summary(request.play, request.act, request.scene)
-        return QueryResponse(
-            question=f"Summary of {request.play}, Act {request.act}, Scene {request.scene}",
-            answer=result['answer'],
-            sources=result.get('sources')
-        )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/api/similar/works", response_model=QueryResponse)
-async def suggest_similar_works(request: SimilarWorksRequest):
-    """Suggest similar works based on themes and style"""
-    try:
-        result = rag_engine.suggest_similar_works(request.work_title)
-        return QueryResponse(
-            question=f"Works similar to {request.work_title}",
-            answer=result['answer'],
-            sources=result.get('sources')
-        )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/api/search", response_model=SearchResponse)
-async def search_content(request: SearchRequest):
-    """Search Shakespeare's works with various search types"""
-    try:
-        results = rag_engine.vector_store.search(
-            query=request.query,
-            k=request.limit,
-            filter_dict=request.filters
-        )
-        
-        search_results = [
-            SearchResult(
-                chunk_id=r['chunk_id'],
-                content=r['content'],
-                metadata=r['metadata'],
-                score=r['score']
-            )
-            for r in results
-        ]
-        
-        return SearchResponse(
-            query=request.query,
-            results=search_results,
-            total_results=len(search_results),
-            search_type=request.search_type
-        )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.get("/api/suggestions", response_model=SuggestionsResponse)
-async def get_suggestions():
-    """Get suggested queries for exploring Shakespeare's works"""
-    suggestions = [
-        SuggestedQuery(
-            query="What is the significance of the 'To be or not to be' soliloquy?",
-            category="quote",
-            description="Explore Hamlet's famous contemplation on existence"
-        ),
-        SuggestedQuery(
-            query="Compare the themes of ambition in Macbeth and Julius Caesar",
-            category="theme",
-            description="Analyze how ambition drives tragedy in both plays"
-        ),
-        SuggestedQuery(
-            query="Analyze the character development of Lady Macbeth",
-            category="character",
-            description="Trace Lady Macbeth's psychological journey"
-        ),
-        SuggestedQuery(
-            query="What role does the fool play in King Lear?",
-            category="character",
-            description="Understand the Fool's wisdom and commentary"
-        ),
-        SuggestedQuery(
-            query="Explore the theme of appearance vs reality in Shakespeare's works",
-            category="theme",
-            description="Discover how Shakespeare uses deception and disguise"
-        ),
-        SuggestedQuery(
-            query="What are the sources of comedy in A Midsummer Night's Dream?",
-            category="plot",
-            description="Understand Shakespeare's comedic techniques"
-        ),
-        SuggestedQuery(
-            query="Compare Romeo and Juliet with the love story in A Midsummer Night's Dream",
-            category="theme",
-            description="Contrast tragic and comic approaches to love"
-        ),
-        SuggestedQuery(
-            query="Find the origin of 'All the world's a stage'",
-            category="quote",
-            description="Locate and analyze this famous metaphor"
-        )
-    ]
-    
-    return SuggestionsResponse(suggestions=suggestions)
-
-
-@app.websocket("/ws/chat")
-async def websocket_chat(websocket: WebSocket):
-    """WebSocket endpoint for real-time chat"""
+@app.websocket("/ws/shakespeare")
+async def websocket_endpoint(websocket: WebSocket):
+    """WebSocket endpoint for real-time Shakespeare conversations"""
     await websocket.accept()
     session_id = str(uuid.uuid4())
-    
-    # Create new session
-    session = ChatSession(
-        session_id=session_id,
-        messages=[]
-    )
-    active_sessions[session_id] = session
-    
+    active_sessions[session_id] = []
+
     try:
         await websocket.send_json({
-            "type": "session_start",
+            "type": "welcome",
+            "message": "Connected to Shakespeare Intelligence. Ask any question!",
             "session_id": session_id
         })
-        
+
         while True:
-            # Receive message from client
             data = await websocket.receive_json()
-            
-            if data.get("type") == "query":
+
+            if data.get("type") == "question":
                 question = data.get("question", "")
-                
-                # Add user message to session
-                user_message = ChatMessage(role="user", content=question)
-                session.messages.append(user_message)
-                
-                # Send typing indicator
+
+                # Send thinking indicator
                 await websocket.send_json({
-                    "type": "typing",
-                    "message": "Thinking..."
+                    "type": "thinking",
+                    "message": "Searching through Shakespeare's works..."
                 })
-                
-                # Process query
+
                 try:
-                    result = rag_engine.query(
+                    # Process query
+                    result = rag_engine.process_complex_query(
                         question=question,
-                        k=5,
-                        return_sources=True
+                        return_sources=True,
+                        include_analysis=False  # Lighter for real-time
                     )
-                    
-                    # Add assistant message to session
-                    assistant_message = ChatMessage(
-                        role="assistant",
-                        content=result['answer']
-                    )
-                    session.messages.append(assistant_message)
-                    
+
+                    # Store in session
+                    active_sessions[session_id].append({
+                        "question": question,
+                        "answer": result["answer"]
+                    })
+
                     # Send response
                     await websocket.send_json({
-                        "type": "response",
-                        "answer": result['answer'],
-                        "sources": [
-                            {
-                                "content": s['content'][:200] + "...",
-                                "metadata": s['metadata']
-                            }
-                            for s in result.get('sources', [])[:3]
-                        ]
+                        "type": "answer",
+                        "answer": result["answer"],
+                        "sources": result.get("sources", [])[:3],  # Top 3 sources
+                        "follow_up_questions": rag_engine.suggest_follow_up_questions(
+                            question, result["answer"]
+                        )
                     })
-                    
+
                 except Exception as e:
                     await websocket.send_json({
                         "type": "error",
-                        "message": str(e)
+                        "message": f"Error: {str(e)}"
                     })
-                    
+
     except WebSocketDisconnect:
-        # Clean up session
         if session_id in active_sessions:
             del active_sessions[session_id]
     except Exception as e:
@@ -348,20 +267,26 @@ async def websocket_chat(websocket: WebSocket):
         await websocket.close()
 
 
-@app.get("/api/sessions/{session_id}")
-async def get_session(session_id: str):
-    """Get chat session history"""
-    if session_id not in active_sessions:
-        raise HTTPException(status_code=404, detail="Session not found")
-    
-    session = active_sessions[session_id]
-    return {
-        "session_id": session.session_id,
-        "messages": [
-            {"role": msg.role, "content": msg.content, "timestamp": msg.timestamp}
-            for msg in session.messages
-        ]
-    }
+@app.get("/api/stats")
+async def get_stats():
+    """Get system statistics"""
+    try:
+        stats = rag_engine.vector_store.get_collection_stats()
+        return {
+            "status": "operational",
+            "total_chunks": stats["total_chunks"],
+            "active_sessions": len(active_sessions),
+            "capabilities": {
+                "plays": 36,
+                "sonnets": 154,
+                "total_works": 37
+            }
+        }
+    except Exception as e:
+        return {
+            "status": "error",
+            "message": str(e)
+        }
 
 
 if __name__ == "__main__":

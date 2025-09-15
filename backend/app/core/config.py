@@ -8,6 +8,8 @@ from dotenv import load_dotenv
 env_path = Path(__file__).parent.parent.parent / ".env"
 load_dotenv(env_path)
 
+backend_dir = Path(__file__).parent.parent.parent  # backend directory
+
 
 class Settings(BaseSettings):
     # API Keys
@@ -19,7 +21,9 @@ class Settings(BaseSettings):
     reload: bool = os.getenv("RELOAD", "True").lower() == "true"
 
     # Database
-    chroma_persist_directory: str = os.getenv("CHROMA_PERSIST_DIRECTORY", "../data/chromadb")
+    chroma_persist_directory: str = os.getenv(
+        "CHROMA_PERSIST_DIRECTORY", str(backend_dir / "data" / "chromadb")
+    )
     redis_url: str = os.getenv("REDIS_URL", "redis://localhost:6379")
 
     # CORS
@@ -37,7 +41,7 @@ class Settings(BaseSettings):
 
     class Config:
         env_file = ".env"
-        env_file_encoding = 'utf-8'
+        env_file_encoding = "utf-8"
         case_sensitive = False
 
 
